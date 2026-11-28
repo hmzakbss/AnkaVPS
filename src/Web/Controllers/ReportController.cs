@@ -97,6 +97,41 @@ public class ReportController : Controller
         return View(viewModel);
     }
 
+    /// <summary>
+    /// Aktif ay ve bölüm filtresine göre aylık prim raporunu Excel dosyası olarak indirir.
+    /// Controller yalnızca servisi çağırır ve dosyayı döndürür.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ExportToExcel(string? monthYear, Department? departmentFilter, CancellationToken cancellationToken)
+    {
+        int year;
+        int month;
+
+        // "YYYY-MM" formatı çözümlenir (örn: "2026-11")
+        if (!string.IsNullOrWhiteSpace(monthYear) && monthYear.Length == 7 && monthYear.Contains('-'))
+        {
+            var parts = monthYear.Split('-');
+            if (!int.TryParse(parts[0], out year) || !int.TryParse(parts[1], out month) || month < 1 || month > 12)
+            {
+                year = DateTime.Today.Year;
+                month = DateTime.Today.Month;
+            }
+        }
+        else
+        {
+            year = DateTime.Today.Year;
+            month = DateTime.Today.Month;
+        }
+
+        var excelBytes = await _reportService.ExportMonthlyReportToExcelAsync(year, month, departmentFilter, cancellationToken);
+
+        // Dosya adı: PrimRaporu_YYYY-MM.xlsx
+        var fileName = $"PrimRaporu_{year:D4}-{month:D2}.xlsx";
+        const string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+        return File(excelBytes, contentType, fileName);
+    }
+
     private static SelectList GetDepartmentSelectList(Department? selected)
     {
         var items = new List<SelectListItem>

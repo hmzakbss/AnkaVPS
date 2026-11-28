@@ -23,6 +23,13 @@
             <div class="col-md-4 d-flex gap-2">
                 <button type="submit" class="btn btn-primary flex-grow-1">Filtrele</button>
                 <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+                <a asp-action="ExportToExcel"
+                   asp-route-monthYear="@Model.SelectedYearMonth"
+                   asp-route-departmentFilter="@((int?)Model.DepartmentFilter)"
+                   class="btn btn-success"
+                   title="Aktif ay ve bölüm filtresine göre Excel indir">
+                    📥 Excel
+                </a>
             </div>
         </form>
     </div>

@@ -1,6 +1,7 @@
 using AnkaVPS.Application.DTOs;
 using AnkaVPS.Application.Interfaces;
 using AnkaVPS.Domain.Enums;
+using ClosedXML.Excel;
 
 namespace AnkaVPS.Application.Services;
 
@@ -86,8 +87,7 @@ public class ReportService : IReportService
         };
     }
 
-    public async Task<EmployeeMonthlyDetailDto?> GetEmployeeMonthlyDetailAsync(
-        int employeeId,
+    public async Task<EmployeeMonthlyDetailDto?> GetEmployeeMonthlyDetailAsync(        int employeeId,
         int year,
         int month,
         CancellationToken cancellationToken = default)
@@ -154,5 +154,83 @@ public class ReportService : IReportService
             TotalBonus = monthlyBonus.TotalBonus,
             DailyDetails = dailyDetails
         };
+    }
+
+    /// <summary>
+    /// Aylık prim raporunu ClosedXML kullanarak Excel dosyası (byte dizisi) olarak üretir.
+    /// İçerik üretimi tamamen bu servis metodunda gerçekleşir; controller yalnızca dönen byte[]'i iletir.
+    /// </summary>
+    public async Task<byte[]> ExportMonthlyReportToExcelAsync(
+        int year,
+        int month,
+        Department? departmentFilter = null,
+        CancellationToken cancellationToken = default)
+    {
+        // Mevcut rapor verilerini al (hesaplama mantığı tekrarlanmaz)
+        var report = await GetMonthlyReportAsync(year, month, departmentFilter, cancellationToken);
+
+        // tr-TR kültürü; para/sayı biçimlendirmesi için
+        var trTR = new System.Globalization.CultureInfo("tr-TR");
+
+        using var workbook = new XLWorkbook();
+        var ws = workbook.Worksheets.Add("Prim Raporu");
+
+        // --- Başlık satırı ---
+        var headers = new[] { "Sicil No", "Ad Soyad", "Bölüm", "Toplam Net Adet", "Toplam Prim ₺" };
+        for (int col = 1; col <= headers.Length; col++)
+        {
+            ws.Cell(1, col).Value = headers[col - 1];
+            ws.Cell(1, col).Style.Font.Bold = true;
+            ws.Cell(1, col).Style.Fill.BackgroundColor = XLColor.FromHtml("#343a40"); // Koyu gri (table-dark)
+            ws.Cell(1, col).Style.Font.FontColor = XLColor.White;
+            ws.Cell(1, col).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        }
+
+        // --- Veri satırları ---
+        int row = 2;
+        foreach (var item in report.Items)
+        {
+            ws.Cell(row, 1).Value = item.SicilNo;
+            ws.Cell(row, 2).Value = item.FullName;
+            ws.Cell(row, 3).Value = item.Department.ToString();
+            ws.Cell(row, 4).Value = item.TotalNetQuantity;
+            ws.Cell(row, 5).Value = item.TotalBonus;
+
+            // Sayısal sütunları tr-TR formatı: N0 ve #.##0,00 ₺
+            ws.Cell(row, 4).Style.NumberFormat.Format = "#,##0";
+            ws.Cell(row, 5).Style.NumberFormat.Format = "#,##0.00\" ₺\"";
+
+            // Hizalama
+            ws.Cell(row, 4).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+            ws.Cell(row, 5).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+            row++;
+        }
+
+        // --- Genel toplam satırı (varsa) ---
+        if (report.Items.Count > 0)
+        {
+            ws.Cell(row, 3).Value = "Genel Toplam:";
+            ws.Cell(row, 3).Style.Font.Bold = true;
+            ws.Cell(row, 3).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+            ws.Cell(row, 4).Value = report.GrandTotalNetQuantity;
+            ws.Cell(row, 4).Style.Font.Bold = true;
+            ws.Cell(row, 4).Style.NumberFormat.Format = "#,##0";
+            ws.Cell(row, 4).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+            ws.Cell(row, 5).Value = report.GrandTotalBonus;
+            ws.Cell(row, 5).Style.Font.Bold = true;
+            ws.Cell(row, 5).Style.NumberFormat.Format = "#,##0.00\" ₺\"";
+            ws.Cell(row, 5).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+        }
+
+        // --- Sütun genişliklerini içeriğe göre ayarla ---
+        ws.Columns().AdjustToContents();
+
+        // Byte dizisi olarak döndür (Stream'i hafızada tut, dosyaya yazma)
+        using var stream = new System.IO.MemoryStream();
+        workbook.SaveAs(stream);
+        return stream.ToArray();
     }
 }
