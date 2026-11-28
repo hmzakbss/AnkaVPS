@@ -1,0 +1,74 @@
+using AnkaVPS.Application.Interfaces;
+using AnkaVPS.Domain.Enums;
+using AnkaVPS.Web.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace AnkaVPS.Web.Controllers;
+
+/// <summary>
+/// Aylık prim raporu görüntüleme ve bölüm filtreleme isteklerini yöneten denetleyici.
+/// </summary>
+public class ReportController : Controller
+{
+    private readonly IReportService _reportService;
+
+    public ReportController(IReportService reportService)
+    {
+        _reportService = reportService;
+    }
+
+    /// <summary>
+    /// Aylık prim raporunu görüntüler. Ay seçilmemişse güncel ayı varsayılan olarak kullanır.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Index(string? monthYear, Department? departmentFilter, CancellationToken cancellationToken)
+    {
+        int year;
+        int month;
+
+        // "YYYY-MM" formatı çözümlenir (örn: "2026-11")
+        if (!string.IsNullOrWhiteSpace(monthYear) && monthYear.Length == 7 && monthYear.Contains('-'))
+        {
+            var parts = monthYear.Split('-');
+            if (!int.TryParse(parts[0], out year) || !int.TryParse(parts[1], out month) || month < 1 || month > 12)
+            {
+                year = DateTime.Today.Year;
+                month = DateTime.Today.Month;
+            }
+        }
+        else
+        {
+            year = DateTime.Today.Year;
+            month = DateTime.Today.Month;
+        }
+
+        var reportDto = await _reportService.GetMonthlyReportAsync(year, month, departmentFilter, cancellationToken);
+
+        var viewModel = new MonthlyReportViewModel
+        {
+            Year = reportDto.Year,
+            Month = reportDto.Month,
+            DepartmentFilter = reportDto.DepartmentFilter,
+            Items = reportDto.Items,
+            GrandTotalNetQuantity = reportDto.GrandTotalNetQuantity,
+            GrandTotalBonus = reportDto.GrandTotalBonus,
+            DepartmentList = GetDepartmentSelectList(reportDto.DepartmentFilter)
+        };
+
+        return View(viewModel);
+    }
+
+    private static SelectList GetDepartmentSelectList(Department? selected)
+    {
+        var items = new List<SelectListItem>
+        {
+            new() { Value = "", Text = "Tüm Bölümler" },
+            new() { Value = ((int)Department.Kesim).ToString(), Text = "Kesim" },
+            new() { Value = ((int)Department.Dikim).ToString(), Text = "Dikim" },
+            new() { Value = ((int)Department.Paketleme).ToString(), Text = "Paketleme" }
+        };
+
+        return new SelectList(items, "Value", "Text", selected.HasValue ? ((int)selected.Value).ToString() : "");
+    }
+}

@@ -1,0 +1,121 @@
+@model AnkaVPS.Web.Models.MonthlyReportViewModel
+
+@{
+    ViewData["Title"] = "Aylık Prim Raporu";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Aylık Prim Raporu</h2>
+</div>
+
+<!-- Filtreleme Alanı -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="monthYear" class="form-label fw-semibold">Ay / Yıl Seçimi</label>
+                <input type="month" id="monthYear" name="monthYear" class="form-control" value="@Model.SelectedYearMonth" />
+            </div>
+            <div class="col-md-4">
+                <label for="departmentFilter" class="form-label fw-semibold">Bölüm Filtresi</label>
+                <select id="departmentFilter" name="departmentFilter" class="form-select" asp-items="@Model.DepartmentList"></select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filtrele</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- İstatistik Özet Kartları -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card border-primary text-center">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Raporlanan Dönem</h6>
+                <h4 class="text-primary mb-0">@Model.Month.ToString("D2") / @Model.Year</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-info text-center">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Toplam Net Üretim</h6>
+                <h4 class="text-info mb-0">@Model.GrandTotalNetQuantity.ToString("N0") adet</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-success text-center">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Toplam Dağıtılan Prim</h6>
+                <h4 class="text-success mb-0">@Model.GrandTotalBonus.ToString("C2")</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Özet Tablo -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">Personel Prim Tablosu (@Model.Items.Count personel)</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 15%;">Sicil No</th>
+                        <th style="width: 25%;">Personel Adı Soyadı</th>
+                        <th style="width: 20%;">Bölüm</th>
+                        <th style="width: 20%;" class="text-end">Toplam Net Adet</th>
+                        <th style="width: 20%;" class="text-end">Toplam Prim (₺)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Items.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                Seçilen ay ve filtreleme kriterlerine uygun kayıt bulunamadı.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-bold">@item.SicilNo</td>
+                                <td>@item.FullName</td>
+                                <td>
+                                    <span class="badge @(item.Department switch {
+                                        AnkaVPS.Domain.Enums.Department.Kesim => "bg-primary",
+                                        AnkaVPS.Domain.Enums.Department.Dikim => "bg-success",
+                                        AnkaVPS.Domain.Enums.Department.Paketleme => "bg-warning text-dark",
+                                        _ => "bg-secondary"
+                                    })">@item.Department</span>
+                                </td>
+                                <td class="text-end">@item.TotalNetQuantity.ToString("N0")</td>
+                                <td class="text-end fw-bold @(item.TotalBonus > 0 ? "text-success" : "text-muted")">
+                                    @item.TotalBonus.ToString("C2")
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                @if (Model.Items.Count > 0)
+                {
+                    <tfoot class="table-light fw-bold border-top-2">
+                        <tr>
+                            <td colspan="3" class="text-end">Genel Toplam:</td>
+                            <td class="text-end">@Model.GrandTotalNetQuantity.ToString("N0")</td>
+                            <td class="text-end text-success">@Model.GrandTotalBonus.ToString("C2")</td>
+                        </tr>
+                    </tfoot>
+                }
+            </table>
+        </div>
+    </div>
+</div>

@@ -29,6 +29,19 @@ public class ProductionRecordRepository : IProductionRecordRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<ProductionRecord>> GetByMonthAsync(int year, int month, CancellationToken cancellationToken = default)
+    {
+        var startDate = new DateOnly(year, month, 1);
+        var endDate = startDate.AddMonths(1).AddDays(-1);
+
+        return await _context.ProductionRecords
+            .AsNoTracking()
+            .Include(r => r.Employee)
+            .Where(r => r.Date >= startDate && r.Date <= endDate)
+            .OrderBy(r => r.Date)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<ProductionRecord?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _context.ProductionRecords
