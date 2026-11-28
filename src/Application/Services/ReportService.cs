@@ -85,4 +85,74 @@ public class ReportService : IReportService
             GrandTotalBonus = items.Sum(i => i.TotalBonus)
         };
     }
+
+    public async Task<EmployeeMonthlyDetailDto?> GetEmployeeMonthlyDetailAsync(
+        int employeeId,
+        int year,
+        int month,
+        CancellationToken cancellationToken = default)
+    {
+        // 1. Personel bilgisini al
+        var employee = await _employeeRepository.GetByIdAsync(employeeId, cancellationToken);
+        if (employee == null)
+        {
+            return null;
+        }
+
+        // 2. İlgili ayın üretim kayıtlarını çek ve personelin kayıtlarını filtrele
+        var monthlyRecords = await _recordRepository.GetByMonthAsync(year, month, cancellationToken);
+        var employeeRecords = monthlyRecords
+            .Where(r => r.EmployeeId == employeeId)
+            .OrderBy(r => r.Date)
+            .ThenBy(r => r.Shift)
+            .ToList();
+
+        var dailyDetails = new List<DailyBonusDetailDto>();
+        var dailyResults = new List<AnkaVPS.Application.Models.DailyBonusResult>();
+
+        foreach (var record in employeeRecords)
+        {
+            // Günlük prim hesaplama motorunu çağır
+            var result = _bonusCalculator.CalculateDaily(
+                employee.Department,
+                employee.HireDate,
+                record.Date,
+                record.Shift,
+                record.ProducedQuantity,
+                record.DefectiveQuantity);
+
+            dailyResults.Add(result);
+
+            dailyDetails.Add(new DailyBonusDetailDto
+            {
+                Date = record.Date,
+                Shift = record.Shift,
+                ProducedQuantity = record.ProducedQuantity,
+                DefectiveQuantity = record.DefectiveQuantity,
+                NetQuantity = result.NetQuantity,
+                ErrorRatePercent = result.ErrorRate.HasValue ? result.ErrorRate.Value * 100m : null,
+                AppliedTarget = result.AppliedTarget,
+                IsNewEmployeeTarget = result.IsNewEmployeeTarget,
+                BonusAmount = result.BonusAmount,
+                NoBonusReason = result.NoBonusReason
+            });
+        }
+
+        // Aylık toplam net adet ve prim (tavan 5.000 TL ve aşağı yuvarlama kurallarıyla)
+        var monthlyBonus = _bonusCalculator.CalculateMonthly(dailyResults);
+
+        return new EmployeeMonthlyDetailDto
+        {
+            EmployeeId = employee.Id,
+            SicilNo = employee.SicilNo,
+            FullName = employee.FullName,
+            Department = employee.Department,
+            HireDate = employee.HireDate,
+            Year = year,
+            Month = month,
+            TotalNetQuantity = monthlyBonus.TotalNetQuantity,
+            TotalBonus = monthlyBonus.TotalBonus,
+            DailyDetails = dailyDetails
+        };
+    }
 }

@@ -12,4 +12,9 @@ public interface IReportService
     /// Belirtilen yıl, ay ve opsiyonel departman filtresine göre aylık prim raporunu üretir.
     /// </summary>
     Task<MonthlyReportDto> GetMonthlyReportAsync(int year, int month, Department? departmentFilter = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Belirtilen personel için seçili ayın gün gün üretim ve prim detayını üretir.
+    /// </summary>
+    Task<EmployeeMonthlyDetailDto?> GetEmployeeMonthlyDetailAsync(int employeeId, int year, int month, CancellationToken cancellationToken = default);
 }

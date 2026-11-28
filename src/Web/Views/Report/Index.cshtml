@@ -68,16 +68,17 @@
                     <tr>
                         <th style="width: 15%;">Sicil No</th>
                         <th style="width: 25%;">Personel Adı Soyadı</th>
-                        <th style="width: 20%;">Bölüm</th>
-                        <th style="width: 20%;" class="text-end">Toplam Net Adet</th>
-                        <th style="width: 20%;" class="text-end">Toplam Prim (₺)</th>
+                        <th style="width: 15%;">Bölüm</th>
+                        <th style="width: 15%;" class="text-end">Toplam Net Adet</th>
+                        <th style="width: 15%;" class="text-end">Toplam Prim (₺)</th>
+                        <th style="width: 15%;" class="text-center">İşlemler</th>
                     </tr>
                 </thead>
                 <tbody>
                     @if (Model.Items.Count == 0)
                     {
                         <tr>
-                            <td colspan="5" class="text-center py-4 text-muted">
+                            <td colspan="6" class="text-center py-4 text-muted">
                                 Seçilen ay ve filtreleme kriterlerine uygun kayıt bulunamadı.
                             </td>
                         </tr>
@@ -101,6 +102,11 @@
                                 <td class="text-end fw-bold @(item.TotalBonus > 0 ? "text-success" : "text-muted")">
                                     @item.TotalBonus.ToString("C2")
                                 </td>
+                                <td class="text-center">
+                                    <a asp-action="EmployeeDetail" asp-route-id="@item.EmployeeId" asp-route-monthYear="@Model.SelectedYearMonth" class="btn btn-sm btn-outline-info">
+                                        Detay Gör
+                                    </a>
+                                </td>
                             </tr>
                         }
                     }
@@ -112,6 +118,7 @@
                             <td colspan="3" class="text-end">Genel Toplam:</td>
                             <td class="text-end">@Model.GrandTotalNetQuantity.ToString("N0")</td>
                             <td class="text-end text-success">@Model.GrandTotalBonus.ToString("C2")</td>
+                            <td></td>
                         </tr>
                     </tfoot>
                 }

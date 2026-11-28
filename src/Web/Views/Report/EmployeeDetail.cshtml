@@ -1,0 +1,156 @@
+@model AnkaVPS.Web.Models.EmployeeMonthlyDetailViewModel
+
+@{
+    ViewData["Title"] = $"{Model.Detail.FullName} - Prim Detayı";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">@Model.Detail.FullName <span class="text-muted fs-4">(@Model.Detail.SicilNo)</span></h2>
+        <div class="text-muted">
+            <span class="badge @(Model.Detail.Department switch {
+                AnkaVPS.Domain.Enums.Department.Kesim => "bg-primary",
+                AnkaVPS.Domain.Enums.Department.Dikim => "bg-success",
+                AnkaVPS.Domain.Enums.Department.Paketleme => "bg-warning text-dark",
+                _ => "bg-secondary"
+            }) fs-6">@Model.Detail.Department</span>
+            <span class="ms-2">İşe Giriş: @Model.Detail.HireDate.ToString("dd.MM.yyyy")</span>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" asp-route-monthYear="@Model.SelectedYearMonth" class="btn btn-outline-secondary">
+            &larr; Aylık Rapora Dön
+        </a>
+    </div>
+</div>
+
+<!-- Dönem Seçici ve Filtre -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="get" asp-action="EmployeeDetail" class="row g-3 align-items-end">
+            <input type="hidden" name="id" value="@Model.Detail.EmployeeId" />
+            <div class="col-md-4">
+                <label for="monthYear" class="form-label fw-semibold">Dönem (Ay / Yıl)</label>
+                <input type="month" id="monthYear" name="monthYear" class="form-control" value="@Model.SelectedYearMonth" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Dönemi Göster</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Özet Bilgi Kartları -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card border-primary text-center">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Dönem</h6>
+                <h4 class="text-primary mb-0">@Model.Detail.Month.ToString("D2") / @Model.Detail.Year</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-info text-center">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Aylık Toplam Net Üretim</h6>
+                <h4 class="text-info mb-0">@Model.Detail.TotalNetQuantity.ToString("N0") adet</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-success text-center">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Aylık Kazanılan Prim</h6>
+                <h4 class="text-success mb-0">@Model.Detail.TotalBonus.ToString("C2")</h4>
+                <small class="text-muted">(5.000 ₺ üst sınır ve aşağı yuvarlama dahil)</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gün Gün Prim Detay Tablosu -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">Günlük Üretim ve Prim Dökümü (@Model.Detail.DailyDetails.Count kayıt)</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Vardiya</th>
+                        <th class="text-end">Üretilen</th>
+                        <th class="text-end">Hatalı</th>
+                        <th class="text-end">Net Adet</th>
+                        <th class="text-end">Hata Oranı</th>
+                        <th class="text-end">Hedef</th>
+                        <th class="text-end">Günlük Prim</th>
+                        <th>Durum / Neden</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Detail.DailyDetails.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-4 text-muted">
+                                Bu personele ait seçilen ayda herhangi bir üretim kaydı bulunmamaktadır.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var day in Model.Detail.DailyDetails)
+                        {
+                            <tr>
+                                <td>@day.Date.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    <span class="badge @(day.Shift == AnkaVPS.Domain.Enums.Shift.Gece ? "bg-dark" : "bg-warning text-dark")">
+                                        @day.Shift
+                                    </span>
+                                </td>
+                                <td class="text-end">@day.ProducedQuantity.ToString("N0")</td>
+                                <td class="text-end">@day.DefectiveQuantity.ToString("N0")</td>
+                                <td class="text-end fw-bold">@day.NetQuantity.ToString("N0")</td>
+                                <td class="text-end">
+                                    @if (day.ErrorRatePercent.HasValue)
+                                    {
+                                        <span class="@(day.ErrorRatePercent.Value > 5m ? "text-danger fw-bold" : "")">
+                                            %@day.ErrorRatePercent.Value.ToString("F1")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @day.AppliedTarget.ToString("N0")
+                                    @if (day.IsNewEmployeeTarget)
+                                    {
+                                        <br /><small class="text-muted">(yeni %70)</small>
+                                    }
+                                </td>
+                                <td class="text-end fw-bold @(day.BonusAmount > 0 ? "text-success" : "text-muted")">
+                                    @day.BonusAmount.ToString("C2")
+                                </td>
+                                <td>
+                                    @if (day.BonusAmount > 0)
+                                    {
+                                        <span class="badge bg-success">Prim Hak Edildi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger mb-1">Prim Yok</span>
+                                        <small class="d-block text-secondary">@day.NoBonusReason</small>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

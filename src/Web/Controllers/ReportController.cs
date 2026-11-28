@@ -59,6 +59,44 @@ public class ReportController : Controller
         return View(viewModel);
     }
 
+    /// <summary>
+    /// Seçili personelin belirtilen ay için gün gün üretim, prim ve neden dökümünü görüntüler.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> EmployeeDetail(int id, string? monthYear, CancellationToken cancellationToken)
+    {
+        int year;
+        int month;
+
+        if (!string.IsNullOrWhiteSpace(monthYear) && monthYear.Length == 7 && monthYear.Contains('-'))
+        {
+            var parts = monthYear.Split('-');
+            if (!int.TryParse(parts[0], out year) || !int.TryParse(parts[1], out month) || month < 1 || month > 12)
+            {
+                year = DateTime.Today.Year;
+                month = DateTime.Today.Month;
+            }
+        }
+        else
+        {
+            year = DateTime.Today.Year;
+            month = DateTime.Today.Month;
+        }
+
+        var detailDto = await _reportService.GetEmployeeMonthlyDetailAsync(id, year, month, cancellationToken);
+        if (detailDto == null)
+        {
+            return NotFound("Personel bulunamadı.");
+        }
+
+        var viewModel = new EmployeeMonthlyDetailViewModel
+        {
+            Detail = detailDto
+        };
+
+        return View(viewModel);
+    }
+
     private static SelectList GetDepartmentSelectList(Department? selected)
     {
         var items = new List<SelectListItem>
