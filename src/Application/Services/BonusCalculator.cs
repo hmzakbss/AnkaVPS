@@ -111,6 +111,42 @@ public sealed class BonusCalculator : IBonusCalculator
         };
     }
 
+    /// <summary>
+    /// Günlük prim sonuçlarını toplar; önce 5.000 TL üst sınırını, ardından aşağı tam TL yuvarlamasını uygular.
+    /// </summary>
+    public MonthlyBonusResult CalculateMonthly(IEnumerable<DailyBonusResult> dailyResults)
+    {
+        ArgumentNullException.ThrowIfNull(dailyResults);
+
+        int totalNetQuantity = 0;
+        decimal rawTotalBonus = 0m;
+
+        foreach (var daily in dailyResults)
+        {
+            if (daily is null)
+            {
+                continue;
+            }
+
+            // Prim çıkmayan günler dahil tüm net adetler aylık toplama katılır.
+            totalNetQuantity += daily.NetQuantity;
+            rawTotalBonus += daily.BonusAmount;
+        }
+
+        // Kural sırası: önce aylık üst sınır (5.000 TL), sonra aşağı tam TL'ye yuvarlama.
+        bool isCapped = rawTotalBonus > BonusRules.MonthlyBonusCap;
+        decimal cappedBonus = isCapped ? BonusRules.MonthlyBonusCap : rawTotalBonus;
+        decimal totalBonus = Math.Floor(cappedBonus);
+
+        return new MonthlyBonusResult
+        {
+            TotalNetQuantity = totalNetQuantity,
+            RawTotalBonus = rawTotalBonus,
+            TotalBonus = totalBonus,
+            IsCapped = isCapped
+        };
+    }
+
     private static void ValidateInputs(
         DateOnly hireDate,
         DateOnly recordDate,

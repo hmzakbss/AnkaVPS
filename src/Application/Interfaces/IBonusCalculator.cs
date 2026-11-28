@@ -18,4 +18,9 @@ public interface IBonusCalculator
         Shift shift,
         int producedQuantity,
         int defectiveQuantity);
+
+    /// <summary>
+    /// Günlük prim sonuçlarını toplayarak aylık üst sınır ve aşağı yuvarlama kurallarını uygular.
+    /// </summary>
+    MonthlyBonusResult CalculateMonthly(IEnumerable<DailyBonusResult> dailyResults);
 }
