@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Application/AnkaVPS.Application.csproj" />
+    <Project Path="src/Domain/AnkaVPS.Domain.csproj" />
+    <Project Path="src/Infrastructure/AnkaVPS.Infrastructure.csproj" />
+    <Project Path="src/Web/AnkaVPS.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tests/AnkaVPS.Tests.csproj" />
+  </Folder>
+</Solution>

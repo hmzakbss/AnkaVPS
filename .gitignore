@@ -1,0 +1,41 @@
+## .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]uild/
+[Ll]og/
+[Ll]ogs/
+
+## Test sonuçları
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+## SQLite veritabanı dosyaları
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+## Kullanıcı gizli verileri ve ortam dosyaları
+appsettings.*.local.json
+.env
+
+## İşletim sistemi / Editör
+.DS_Store
+Thumbs.db
+*.swp
+*~
