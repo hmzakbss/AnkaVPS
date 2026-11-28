@@ -1,0 +1,95 @@
+@using AnkaVPS.Domain.Enums
+@model AnkaVPS.Web.Models.ProductionRecordListViewModel
+@{
+    ViewData["Title"] = "Günlük Üretim Girişi ve Kayıtları";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Günlük Üretim Kayıtları</h2>
+        <p class="text-muted mb-0">Personellerin vardiya bazlı günlük üretim ve fire/hata kayıtları.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        + Yeni Üretim Kaydı Ekle
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @Model.SuccessMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Sicil No</th>
+                        <th>Ad Soyad</th>
+                        <th>Bölüm</th>
+                        <th>Vardiya</th>
+                        <th class="text-end">Üretilen</th>
+                        <th class="text-end">Hatalı</th>
+                        <th class="text-end">Net Adet</th>
+                        <th class="text-end">Hata Oranı</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Records.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-4 text-muted">
+                                Henüz kayıtlı bir günlük üretim verisi bulunmamaktadır.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Records)
+                        {
+                            var deptName = item.Department switch
+                            {
+                                Department.Kesim => "Kesim",
+                                Department.Dikim => "Dikim",
+                                Department.Paketleme => "Paketleme",
+                                _ => item.Department.ToString()
+                            };
+
+                            var shiftName = item.Shift switch
+                            {
+                                Shift.Gunduz => "Gündüz",
+                                Shift.Gece => "Gece",
+                                _ => item.Shift.ToString()
+                            };
+
+                            <tr>
+                                <td>@item.Date.ToString("dd.MM.yyyy")</td>
+                                <td><span class="badge bg-secondary">@item.SicilNo</span></td>
+                                <td class="fw-semibold">@item.EmployeeName</td>
+                                <td>@deptName</td>
+                                <td>
+                                    <span class="badge @(item.Shift == Shift.Gece ? "bg-dark" : "bg-warning text-dark")">
+                                        @shiftName
+                                    </span>
+                                </td>
+                                <td class="text-end">@item.ProducedQuantity.ToString("N0")</td>
+                                <td class="text-end">@item.DefectiveQuantity.ToString("N0")</td>
+                                <td class="text-end fw-bold">@item.NetQuantity.ToString("N0")</td>
+                                <td class="text-end">
+                                    <span class="badge @(item.DefectRate > 5m ? "bg-danger" : "bg-success")">
+                                        %@item.DefectRate.ToString("N2")
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

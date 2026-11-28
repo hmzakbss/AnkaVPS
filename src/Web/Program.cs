@@ -26,6 +26,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Servis ve Repository DI kayıtları
 builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+builder.Services.AddScoped<IProductionRecordRepository, ProductionRecordRepository>();
+builder.Services.AddScoped<IProductionRecordService, ProductionRecordService>();
 builder.Services.AddScoped<IBonusCalculator, BonusCalculator>();
 
 var app = builder.Build();
