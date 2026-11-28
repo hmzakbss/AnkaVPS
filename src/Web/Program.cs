@@ -33,6 +33,16 @@ builder.Services.AddScoped<IReportService, ReportService>();
 
 var app = builder.Build();
 
+// Uygulama başlarken migration uygula ve seed veriyi yükle
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    // Bekleyen migration varsa uygula; veritabanı yoksa oluşturur
+    db.Database.Migrate();
+    // Demo verisi yükle (zaten veri varsa atlanır)
+    DbSeeder.Seed(db);
+}
+
 app.UseRequestLocalization(localizationOptions);
 
 // Configure the HTTP request pipeline.
