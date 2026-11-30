@@ -107,7 +107,7 @@
                                 <td>@day.Date.ToString("dd.MM.yyyy")</td>
                                 <td>
                                     <span class="badge @(day.Shift == AnkaVPS.Domain.Enums.Shift.Gece ? "bg-dark" : "bg-warning text-dark")">
-                                        @day.Shift
+                                        @(day.Shift == AnkaVPS.Domain.Enums.Shift.Gece ? "Gece" : "Gündüz")
                                     </span>
                                 </td>
                                 <td class="text-end">@day.ProducedQuantity.ToString("N0")</td>
