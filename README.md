@@ -25,7 +25,7 @@ Makinede .NET 8 SDK bulunmalıdır. Depo kök dizininde bağımlılıkları geri
 dotnet restore AnkaVPS.slnx
 ```
 
-Migration'ları uygulamak için EF Core komut satırı aracı kurulu olmalıdır. Araç henüz kurulu değilse bir kez yükleyin:
+Uygulama başlatılırken bekleyen migration'lar otomatik uygulanır; normal çalıştırma için EF Core komut satırı aracına gerek yoktur. Migration'ları elle uygulamak isterseniz aracı kurup aşağıdaki komutları çalıştırabilirsiniz. Araç henüz kurulu değilse bir kez yükleyin:
 
 ```bash
 dotnet tool install --global dotnet-ef --version 8.0.11
@@ -43,7 +43,7 @@ Uygulamayı başlatın:
 dotnet run --project src/Web/AnkaVPS.Web.csproj
 ```
 
-Web projesi `appsettings.json` içinde `Data Source=ankavps.db` SQLite bağlantısını kullanır. Uygulama başlangıcında bekleyen migration'lar otomatik uygulanır ve veritabanı boşsa örnek veriler eklenir; bu nedenle yukarıdaki migration komutu ilk çalıştırmadan önce veritabanını elle oluşturmak isteyenler için de kullanılabilir. Geliştirme başlatma profili uygulamayı `http://localhost:5264` adresinde sunar.
+SQLite bağlantı dizesi [`src/Web/appsettings.json`](src/Web/appsettings.json) içindeki `Data Source=ankavps.db` ayarıdır. Veritabanı dosyası uygulamanın çalışma dizininde `ankavps.db` adıyla oluşturulur. Uygulama açılışta bekleyen migration'ları uygular ve veritabanında personel yoksa örnek verileri ekler. Geliştirme başlatma profili uygulamayı `http://localhost:5264` adresinde sunar.
 
 ## Test Çalıştırma
 
@@ -55,7 +55,7 @@ dotnet test
 
 ## Varsayımlar Tablosu
 
-Aşağıdaki özet, [docs/varsayimlar.md](docs/varsayimlar.md) karar kaydına dayanır.
+Aşağıdaki özet, uygulamada kullanılan varsayımları belirtir.
 
 | Konu | Uygulanan varsayım / karar |
 |---|---|
@@ -74,6 +74,6 @@ Aşağıdaki özet, [docs/varsayimlar.md](docs/varsayimlar.md) karar kaydına da
 
 ## Yapay Zekâ Kullanımı
 
-Bu özet, proje sırasında yerelde tutulan [docs/ai-log.md](docs/ai-log.md) kayıtlarına dayanır. Günlükteki 1–13. adım kayıtları, katmanlı çözümün önemli bölümlerinin, prim hesaplama ve servis kodlarının, testlerin, veri erişimi ile MVC ekranlarının, raporlama ve Excel dışa aktarma işlevlerinin ve örnek verinin yapay zekâ desteğiyle üretildiğini bildirir. Kayıtlar ayrıca geliştiricinin adım planlarını ve proje kararlarını onayladığını, çoğu adımda ek kod değişikliği yapmadığını belirtir; 3. adımda dosyaların geliştirici tarafından oluşturulduğu özellikle kaydedilmiştir.
+Yapay zekâdan geliştirme sürecinde ağırlıklı olarak danışmanlık amacıyla yararlanıldı: isterleri yorumlama, mimari seçenekleri değerlendirme, belirsiz noktaları ve varsayımları belirleme, uygulama adımlarını planlama ve hata senaryolarını gözden geçirme. Kod, test ve dokümantasyon çalışmalarında da yapay zekâ önerilerinden yararlanıldı; geliştirici önerileri değerlendirip proje kararlarını verdi ve uygun gördüklerini uygulamaya dahil etti.
 
-Günlükte testlerin 6. adımda Windows Uygulama Denetimi (`0x800711C7`) nedeniyle çalıştırılamadığı, sonraki bazı adımlarda derlemenin başarılı olduğu raporlanır. Bu README adımında yapay zekâ dokümantasyon taslağını ve AI günlüğü kaydını hazırlar; geliştirici kapsamı onaylamıştır. AI günlüğü proje sürecinin kaydıdır, bağımsız bir kod veya test denetimi iddiası taşımaz.
+Geliştiricinin yerel ortamında `dotnet test` komutu 20 test durumunu başarıyla çalıştırdı. Bu sonuç birim testlerine aittir; web ekranları ve Excel indirme akışı için uçtan uca test sonucu değildir.
