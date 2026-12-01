@@ -1,8 +1,32 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "AnkaVPS";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="utility-page home-page">
+    <div class="card utility-card home-intro-card">
+        <p class="page-eyebrow">ANKAVPS · ÜRETİM YÖNETİMİ</p>
+        <h1>Vardiya ve prim takibi</h1>
+        <p>Personel bilgilerini yönetin, günlük üretimi kaydedin ve aylık prim sonuçlarını inceleyin.</p>
+    </div>
+
+    <div class="home-shortcuts" aria-label="Uygulama bölümleri">
+        <a asp-controller="Employee" asp-action="Index" class="card home-shortcut-card">
+            <span class="home-shortcut-number">01</span>
+            <span class="home-shortcut-title">Personel</span>
+            <span class="home-shortcut-description">Personel kayıtlarını görüntüleyin ve yönetin.</span>
+            <span class="home-shortcut-link">Personel yönetimine git &rarr;</span>
+        </a>
+        <a asp-controller="ProductionRecord" asp-action="Index" class="card home-shortcut-card">
+            <span class="home-shortcut-number">02</span>
+            <span class="home-shortcut-title">Üretim kayıtları</span>
+            <span class="home-shortcut-description">Vardiya bazında üretim verilerini takip edin.</span>
+            <span class="home-shortcut-link">Üretim kayıtlarına git &rarr;</span>
+        </a>
+        <a asp-controller="Report" asp-action="Index" class="card home-shortcut-card">
+            <span class="home-shortcut-number">03</span>
+            <span class="home-shortcut-title">Prim raporu</span>
+            <span class="home-shortcut-description">Aylık prim toplamlarını ve personel detaylarını inceleyin.</span>
+            <span class="home-shortcut-link">Raporlara git &rarr;</span>
+        </a>
+    </div>
+</section>

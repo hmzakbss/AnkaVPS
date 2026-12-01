@@ -1,55 +1,62 @@
 @using AnkaVPS.Domain.Enums
 @model AnkaVPS.Web.Models.EmployeeEditViewModel
 @{
-    ViewData["Title"] = "Personel Düzenle";
+    ViewData["Title"] = "Personeli Düzenle";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h5 class="card-title mb-0">Personel Düzenle</h5>
-            </div>
-            <div class="card-body">
-                <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" asp-for="Id" />
+<section class="employee-form-page">
+    <a asp-action="Index" class="form-back-link">&larr; Personel listesine dön</a>
+    <div class="employee-form-heading">
+        <p class="page-eyebrow">PERSONEL YÖNETİMİ</p>
+        <h1 class="page-title">Personeli düzenle</h1>
+        <p class="page-description">Personel bilgilerini güncelleyin. Değişiklikler prim raporlarına yansır.</p>
+    </div>
 
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="SicilNo" class="form-label"></label>
-                        <input asp-for="SicilNo" class="form-control" />
-                        <span asp-validation-for="SicilNo" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="FullName" class="form-label"></label>
-                        <input asp-for="FullName" class="form-control" />
-                        <span asp-validation-for="FullName" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Department" class="form-label"></label>
-                        <select asp-for="Department" asp-items="Html.GetEnumSelectList<Department>()" class="form-select"></select>
-                        <span asp-validation-for="Department" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="HireDate" class="form-label"></label>
-                        <input asp-for="HireDate" class="form-control" type="date" />
-                        <span asp-validation-for="HireDate" class="text-danger small"></span>
-                    </div>
-
-                    <div class="d-flex justify-content-between pt-2">
-                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
-                        <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
-                    </div>
-                </form>
+    <div class="card employee-form-card">
+        <div class="employee-card-heading">
+            <div>
+                <h2>@Model.FullName</h2>
+                <p>Sicil no: @Model.SicilNo</p>
             </div>
         </div>
+        <div class="card-body employee-form-body">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary" role="alert"></div>
+
+                <div class="employee-form-grid">
+                    <div class="employee-form-field">
+                        <label asp-for="SicilNo" class="form-label">Sicil numarası <span aria-hidden="true">*</span></label>
+                        <input asp-for="SicilNo" class="form-control" />
+                        <span asp-validation-for="SicilNo" class="field-validation"></span>
+                    </div>
+                    <div class="employee-form-field">
+                        <label asp-for="FullName" class="form-label">Ad soyad <span aria-hidden="true">*</span></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="field-validation"></span>
+                    </div>
+                    <div class="employee-form-field">
+                        <label asp-for="Department" class="form-label">Üretim bölümü <span aria-hidden="true">*</span></label>
+                        <select asp-for="Department" asp-items="Html.GetEnumSelectList<Department>()" class="form-select"></select>
+                        <span asp-validation-for="Department" class="field-validation"></span>
+                    </div>
+                    <div class="employee-form-field">
+                        <label asp-for="HireDate" class="form-label">İşe giriş tarihi <span aria-hidden="true">*</span></label>
+                        <input asp-for="HireDate" class="form-control" type="date" />
+                        <span asp-validation-for="HireDate" class="field-validation"></span>
+                        <div class="form-text">İlk 30 günlük prim hedefi bu tarihe göre belirlenir.</div>
+                    </div>
+                </div>
+
+                <div class="employee-form-actions">
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    <button type="submit" class="btn btn-primary">Değişiklikleri kaydet</button>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

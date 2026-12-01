@@ -1,65 +1,89 @@
 @using AnkaVPS.Domain.Enums
 @model AnkaVPS.Web.Models.ProductionRecordCreateViewModel
 @{
-    ViewData["Title"] = "Yeni Üretim Kaydı Ekle";
+    ViewData["Title"] = "Yeni Üretim Kaydı";
+    var hasEmployees = Model.EmployeeList.Count > 0;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-7">
-        <div class="card shadow-sm">
-            <div class="card-header bg-light">
-                <h4 class="mb-0">Yeni Günlük Üretim Girişi</h4>
-            </div>
-            <div class="card-body">
-                <form asp-action="Create" method="post" novalidate>
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<section class="production-form-page">
+    <a asp-action="Index" class="form-back-link">&larr; Üretim kayıtlarına dön</a>
+    <div class="employee-form-heading">
+        <p class="page-eyebrow">VARDİYA TAKİBİ</p>
+        <h1 class="page-title">Yeni üretim kaydı</h1>
+        <p class="page-description">Personel ve vardiya bilgilerini seçip günlük üretim adetlerini girin.</p>
+    </div>
 
-                    <div class="mb-3">
-                        <label asp-for="EmployeeId" class="form-label fw-bold"></label>
-                        <select asp-for="EmployeeId" asp-items="Model.EmployeeList" class="form-select">
-                            <option value="">-- Personel Seçiniz --</option>
+    @if (!hasEmployees)
+    {
+        <div class="alert alert-warning production-no-employees" role="status">
+            Üretim kaydı girebilmek için önce personel eklemelisiniz.
+            <a asp-controller="Employee" asp-action="Create" class="alert-link">Personel ekle</a>
+        </div>
+    }
+
+    <div class="card employee-form-card">
+        <div class="employee-card-heading">
+            <div>
+                <h2>Kayıt bilgileri</h2>
+                <p>Üretim miktarlarını tam sayı olarak girin.</p>
+            </div>
+            <span class="required-hint"><span aria-hidden="true">*</span> Zorunlu alan</span>
+        </div>
+        <div class="card-body employee-form-body">
+            <form asp-action="Create" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary" role="alert"></div>
+
+                <div class="employee-form-grid production-form-grid">
+                    <div class="employee-form-field field-wide">
+                        <label asp-for="EmployeeId" class="form-label">Personel <span aria-hidden="true">*</span></label>
+                        <select asp-for="EmployeeId" asp-items="Model.EmployeeList" class="form-select" disabled="@(!hasEmployees)">
+                            <option value="">Personel seçin</option>
                         </select>
-                        <span asp-validation-for="EmployeeId" class="text-danger small"></span>
+                        <span asp-validation-for="EmployeeId" class="field-validation"></span>
                     </div>
 
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Date" class="form-label fw-bold"></label>
-                            <input asp-for="Date" type="date" class="form-control" />
-                            <span asp-validation-for="Date" class="text-danger small"></span>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="Shift" class="form-label fw-bold"></label>
-                            <select asp-for="Shift" class="form-select">
-                                <option value="@Shift.Gunduz">Gündüz</option>
-                                <option value="@Shift.Gece">Gece</option>
-                            </select>
-                            <span asp-validation-for="Shift" class="text-danger small"></span>
-                        </div>
+                    <div class="employee-form-field">
+                        <label asp-for="Date" class="form-label">Üretim tarihi <span aria-hidden="true">*</span></label>
+                        <input asp-for="Date" type="date" class="form-control" />
+                        <span asp-validation-for="Date" class="field-validation"></span>
+                    </div>
+                    <div class="employee-form-field">
+                        <label asp-for="Shift" class="form-label">Vardiya <span aria-hidden="true">*</span></label>
+                        <select asp-for="Shift" class="form-select">
+                            <option value="@Shift.Gunduz">Gündüz</option>
+                            <option value="@Shift.Gece">Gece</option>
+                        </select>
+                        <span asp-validation-for="Shift" class="field-validation"></span>
                     </div>
 
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="ProducedQuantity" class="form-label fw-bold"></label>
-                            <input asp-for="ProducedQuantity" type="number" min="0" class="form-control" placeholder="Örn: 450" />
-                            <span asp-validation-for="ProducedQuantity" class="text-danger small"></span>
+                    <div class="employee-form-field">
+                        <label asp-for="ProducedQuantity" class="form-label">Üretilen adet <span aria-hidden="true">*</span></label>
+                        <div class="input-group production-quantity-input">
+                            <input asp-for="ProducedQuantity" type="number" min="0" step="1" inputmode="numeric" class="form-control" placeholder="Örn. 450" />
+                            <span class="input-group-text">adet</span>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label asp-for="DefectiveQuantity" class="form-label fw-bold"></label>
-                            <input asp-for="DefectiveQuantity" type="number" min="0" class="form-control" placeholder="Örn: 15" />
-                            <span asp-validation-for="DefectiveQuantity" class="text-danger small"></span>
-                        </div>
+                        <span asp-validation-for="ProducedQuantity" class="field-validation"></span>
                     </div>
+                    <div class="employee-form-field">
+                        <label asp-for="DefectiveQuantity" class="form-label">Hatalı adet <span aria-hidden="true">*</span></label>
+                        <div class="input-group production-quantity-input">
+                            <input asp-for="DefectiveQuantity" type="number" min="0" step="1" inputmode="numeric" class="form-control" placeholder="Örn. 12" />
+                            <span class="input-group-text">adet</span>
+                        </div>
+                        <span asp-validation-for="DefectiveQuantity" class="field-validation"></span>
+                    </div>
+                </div>
 
-                    <div class="d-flex justify-content-between align-items-center mt-4">
-                        <a asp-action="Index" class="btn btn-outline-secondary">İptal / Listeye Dön</a>
-                        <button type="submit" class="btn btn-primary px-4">Kaydet</button>
-                    </div>
-                </form>
-            </div>
+                <p class="production-form-note">Hatalı adet, üretilen adetten fazla olamaz. Üretim sıfır girilirse hata oranı hesaplanmaz.</p>
+
+                <div class="employee-form-actions">
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    <button type="submit" class="btn btn-primary" disabled="@(!hasEmployees)">Üretim kaydını kaydet</button>
+                </div>
+            </form>
         </div>
     </div>
-</div>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

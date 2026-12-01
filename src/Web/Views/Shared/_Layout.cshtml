@@ -3,45 +3,51 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Vardiya Prim Takip Sistemi</title>
+    <title>@ViewData["Title"] - AnkaVPS</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/AnkaVPS.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Employee" asp-action="Index">Mini Vardiya Prim Sistemi</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+<body class="app-body">
+    @{ var currentController = ViewContext.RouteData.Values["controller"]?.ToString(); }
+    <header class="app-header">
+        <nav class="navbar navbar-expand-lg app-navbar">
+            <div class="container-xl">
+                <a class="navbar-brand app-brand" asp-controller="Employee" asp-action="Index">
+                    <span class="app-brand-mark" aria-hidden="true">AV</span>
+                    <span class="app-brand-copy">
+                        <span class="app-brand-title">AnkaVPS</span>
+                        <span class="app-brand-caption">Üretim yönetimi</span>
+                    </span>
+                </a>
+                <button class="navbar-toggler app-navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#appNavigation" aria-controls="appNavigation"
+                        aria-expanded="false" aria-label="Menüyü aç veya kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="appNavigation">
+                    <ul class="navbar-nav ms-auto app-nav-list">
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Employee" asp-action="Index">Personel Yönetimi</a>
+                            <a class="nav-link @(currentController == "Employee" ? "active" : "")" aria-current="@(currentController == "Employee" ? "page" : null)" asp-controller="Employee" asp-action="Index">Personel</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="ProductionRecord" asp-action="Index">Günlük Üretim Girişi</a>
+                            <a class="nav-link @(currentController == "ProductionRecord" ? "active" : "")" aria-current="@(currentController == "ProductionRecord" ? "page" : null)" asp-controller="ProductionRecord" asp-action="Index">Üretim Kayıtları</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Report" asp-action="Index">Aylık Prim Raporu</a>
+                            <a class="nav-link @(currentController == "Report" ? "active" : "")" aria-current="@(currentController == "Report" ? "page" : null)" asp-controller="Report" asp-action="Index">Prim Raporu</a>
                         </li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    <main role="main" class="container-xl app-main">
             @RenderBody()
-        </main>
-    </div>
+    </main>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Mini Vardiya Prim Takip Sistemi
+    <footer class="app-footer">
+        <div class="container-xl d-flex flex-column flex-sm-row justify-content-between gap-1">
+            <span>AnkaVPS · Mini Vardiya Prim Takip Sistemi</span>
+            <span>Üretim ve prim takibi</span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

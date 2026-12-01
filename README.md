@@ -1,8 +1,8 @@
-# Mini Vardiya Prim Takip Sistemi
+# AnkaVPS — Mini Vardiya Prim Takip Sistemi
 
 ## Proje Özeti
 
-Mini Vardiya Prim Takip Sistemi, vardiya bazında personel üretim ve hatalı ürün kayıtlarını yönetmek, tanımlı iş kurallarına göre günlük ve aylık primleri hesaplamak ve sonuçları raporlamak için geliştirilmiş bir ASP.NET Core MVC uygulamasıdır. Personel yönetimi, günlük üretim girişi, aylık bölüm filtreli prim raporu, personel bazında prim ayrıntısı ve Excel dışa aktarma işlevleri sunar. Veriler SQLite veritabanında saklanır.
+AnkaVPS (Mini Vardiya Prim Takip Sistemi), vardiya bazında personel üretim ve hatalı ürün kayıtlarını yönetmek, tanımlı iş kurallarına göre günlük ve aylık primleri hesaplamak ve sonuçları raporlamak için geliştirilmiş bir ASP.NET Core MVC uygulamasıdır. Personel yönetimi, günlük üretim girişi, aylık bölüm filtreli prim raporu, personel bazında prim ayrıntısı ve Excel dışa aktarma işlevleri sunar. Veriler SQLite veritabanında saklanır.
 
 ## Mimari ve Katman Yapısı
 
