@@ -39,41 +39,45 @@ public class ProductionRecordService : IProductionRecordService
         }).ToList();
     }
 
+    public async Task<PagedResult<ProductionRecordDto>> GetPageAsync(int pageNumber, int pageSize, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
+
+        var totalCount = await _productionRecordRepository.CountAsync(cancellationToken);
+        var totalPages = totalCount == 0 ? 1 : (totalCount - 1) / pageSize + 1;
+        pageNumber = Math.Clamp(pageNumber, 1, totalPages);
+
+        var records = await _productionRecordRepository.GetPageAsync(pageNumber, pageSize, cancellationToken);
+        var items = records.Select(r => new ProductionRecordDto
+        {
+            Id = r.Id,
+            EmployeeId = r.EmployeeId,
+            EmployeeName = r.Employee.FullName,
+            SicilNo = r.Employee.SicilNo,
+            Department = r.Employee.Department,
+            Date = r.Date,
+            Shift = r.Shift,
+            ProducedQuantity = r.ProducedQuantity,
+            DefectiveQuantity = r.DefectiveQuantity
+        }).ToList();
+
+        return new PagedResult<ProductionRecordDto>(items, pageNumber, pageSize, totalCount);
+    }
+
+    public async Task<ProductionRecordDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var record = await _productionRecordRepository.GetByIdAsync(id, cancellationToken);
+        return record == null ? null : MapToDto(record);
+    }
+
     public async Task<ServiceResult<int>> CreateAsync(CreateProductionRecordDto dto, CancellationToken cancellationToken = default)
     {
-        // 1. Temel miktar doğrulamaları
-        if (dto.ProducedQuantity < 0)
+        var validationError = await ValidateInputAsync(
+            dto.EmployeeId, dto.Date, dto.Shift, dto.ProducedQuantity, dto.DefectiveQuantity,
+            excludeRecordId: null, cancellationToken: cancellationToken);
+        if (validationError != null)
         {
-            return ServiceResult<int>.Fail("Üretilen adet negatif olamaz.");
-        }
-
-        if (dto.DefectiveQuantity < 0)
-        {
-            return ServiceResult<int>.Fail("Hatalı adet negatif olamaz.");
-        }
-
-        if (dto.DefectiveQuantity > dto.ProducedQuantity)
-        {
-            return ServiceResult<int>.Fail("Hatalı adet, üretilen adetten büyük olamaz.");
-        }
-
-        // 2. Personel varlığı ve işe giriş tarihi kontrolü
-        var employee = await _employeeRepository.GetByIdAsync(dto.EmployeeId, cancellationToken);
-        if (employee == null)
-        {
-            return ServiceResult<int>.Fail("Seçilen personel sistemde bulunamadı.");
-        }
-
-        if (dto.Date < employee.HireDate)
-        {
-            return ServiceResult<int>.Fail($"Üretim tarihi ({dto.Date:dd.MM.yyyy}), personelin işe giriş tarihinden ({employee.HireDate:dd.MM.yyyy}) önce olamaz.");
-        }
-
-        // 3. Mükerrer kayıt kontrolü (Aynı Personel + Gün + Vardiya)
-        var exists = await _productionRecordRepository.ExistsAsync(dto.EmployeeId, dto.Date, dto.Shift, cancellationToken);
-        if (exists)
-        {
-            return ServiceResult<int>.Fail("Bu personel için seçilen tarih ve vardiyada zaten bir üretim kaydı mevcuttur.");
+            return ServiceResult<int>.Fail(validationError);
         }
 
         var record = new ProductionRecord
@@ -95,5 +99,99 @@ public class ProductionRecordService : IProductionRecordService
             // Repository seviyesinde unique index kısıt ihlali yakalandığında
             return ServiceResult<int>.Fail(ex.Message);
         }
+    }
+
+    public async Task<ServiceResult> UpdateAsync(UpdateProductionRecordDto dto, CancellationToken cancellationToken = default)
+    {
+        var record = await _productionRecordRepository.GetByIdAsync(dto.Id, cancellationToken);
+        if (record == null)
+        {
+            return ServiceResult.Fail("Güncellenmek istenen üretim kaydı bulunamadı.");
+        }
+
+        var validationError = await ValidateInputAsync(
+            dto.EmployeeId, dto.Date, dto.Shift, dto.ProducedQuantity, dto.DefectiveQuantity,
+            excludeRecordId: dto.Id, cancellationToken: cancellationToken);
+        if (validationError != null)
+        {
+            return ServiceResult.Fail(validationError);
+        }
+
+        record.EmployeeId = dto.EmployeeId;
+        record.Date = dto.Date;
+        record.Shift = dto.Shift;
+        record.ProducedQuantity = dto.ProducedQuantity;
+        record.DefectiveQuantity = dto.DefectiveQuantity;
+
+        try
+        {
+            await _productionRecordRepository.UpdateAsync(record, cancellationToken);
+            return ServiceResult.Ok();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return ServiceResult.Fail(ex.Message);
+        }
+    }
+
+    public async Task<ServiceResult> DeleteAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var record = await _productionRecordRepository.GetByIdAsync(id, cancellationToken);
+        if (record == null)
+        {
+            return ServiceResult.Fail("Silinmek istenen üretim kaydı bulunamadı.");
+        }
+
+        await _productionRecordRepository.DeleteAsync(record, cancellationToken);
+        return ServiceResult.Ok();
+    }
+
+    private async Task<string?> ValidateInputAsync(
+        int employeeId,
+        DateOnly date,
+        AnkaVPS.Domain.Enums.Shift shift,
+        int producedQuantity,
+        int defectiveQuantity,
+        int? excludeRecordId,
+        CancellationToken cancellationToken)
+    {
+        if (producedQuantity < 0)
+            return "Üretilen adet negatif olamaz.";
+
+        if (defectiveQuantity < 0)
+            return "Hatalı adet negatif olamaz.";
+
+        if (defectiveQuantity > producedQuantity)
+            return "Hatalı adet, üretilen adetten büyük olamaz.";
+
+        var employee = await _employeeRepository.GetByIdAsync(employeeId, cancellationToken);
+        if (employee == null)
+            return "Seçilen personel sistemde bulunamadı.";
+
+        if (date < employee.HireDate)
+            return $"Üretim tarihi ({date:dd.MM.yyyy}), personelin işe giriş tarihinden ({employee.HireDate:dd.MM.yyyy}) önce olamaz.";
+
+        var exists = await _productionRecordRepository.ExistsAsync(
+            employeeId, date, shift, excludeRecordId, cancellationToken);
+        if (exists)
+            return "Bu personel için seçilen tarih ve vardiyada zaten bir üretim kaydı mevcuttur.";
+
+        return null;
+    }
+
+    private static ProductionRecordDto MapToDto(ProductionRecord record)
+    {
+        return new ProductionRecordDto
+        {
+            Id = record.Id,
+            EmployeeId = record.EmployeeId,
+            EmployeeName = record.Employee.FullName,
+            SicilNo = record.Employee.SicilNo,
+            Department = record.Employee.Department,
+            Date = record.Date,
+            Shift = record.Shift,
+            ProducedQuantity = record.ProducedQuantity,
+            DefectiveQuantity = record.DefectiveQuantity
+        };
     }
 }

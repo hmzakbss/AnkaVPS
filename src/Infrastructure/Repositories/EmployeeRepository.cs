@@ -25,6 +25,22 @@ public class EmployeeRepository : IEmployeeRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Employee>> GetPageAsync(int pageNumber, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var skip = (int)Math.Min((long)Math.Max(0, pageNumber - 1) * pageSize, int.MaxValue);
+        return await _context.Employees
+            .AsNoTracking()
+            .OrderBy(e => e.Id)
+            .Skip(skip)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<int> CountAsync(CancellationToken cancellationToken = default)
+    {
+        return _context.Employees.CountAsync(cancellationToken);
+    }
+
     public async Task<Employee?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _context.Employees
@@ -42,6 +58,11 @@ public class EmployeeRepository : IEmployeeRepository
         return await query.AnyAsync(cancellationToken);
     }
 
+    public Task<bool> HasProductionRecordsAsync(int employeeId, CancellationToken cancellationToken = default)
+    {
+        return _context.ProductionRecords.AnyAsync(r => r.EmployeeId == employeeId, cancellationToken);
+    }
+
     public async Task AddAsync(Employee employee, CancellationToken cancellationToken = default)
     {
         await _context.Employees.AddAsync(employee, cancellationToken);
@@ -52,5 +73,19 @@ public class EmployeeRepository : IEmployeeRepository
     {
         _context.Employees.Update(employee);
         await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task DeleteAsync(Employee employee, CancellationToken cancellationToken = default)
+    {
+        _context.Employees.Remove(employee);
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex)
+        {
+            // Üretim geçmişi kontrol ile silme arasına eklenmişse FK kısıtı korur.
+            throw new InvalidOperationException("Üretim geçmişi bulunan personel silinemez.", ex);
+        }
     }
 }

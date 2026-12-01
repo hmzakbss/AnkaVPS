@@ -9,6 +9,8 @@ public class ProductionRecordListViewModel
 {
     public List<ProductionRecordListItemViewModel> Records { get; set; } = new();
     public string? SuccessMessage { get; set; }
+    public string? ErrorMessage { get; set; }
+    public PaginationViewModel Pagination { get; set; } = new();
 }
 
 public class ProductionRecordListItemViewModel

@@ -79,6 +79,9 @@ a:hover { color: var(--brand-dark); }
 .employee-card-heading p { margin: .25rem 0 0; color: var(--muted); font-size: .85rem; }
 .employee-count { flex: 0 0 auto; padding: .38rem .7rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); font-size: .78rem; }
 .employee-count strong { color: var(--ink); }
+.list-pagination { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1.25rem; border-top: 1px solid var(--line); }
+.pagination-range { color: var(--muted); font-size: .8rem; }
+.pagination { --bs-pagination-color: var(--brand); --bs-pagination-border-color: var(--line); --bs-pagination-hover-color: var(--brand); --bs-pagination-hover-bg: var(--canvas); --bs-pagination-hover-border-color: var(--accent); --bs-pagination-disabled-color: var(--muted); --bs-pagination-disabled-bg: var(--canvas); --bs-pagination-disabled-border-color: var(--line); }
 .employee-table-wrap { padding: 0 .5rem; }
 .employee-table thead th { padding-top: 1rem; padding-bottom: 1rem; border-bottom-width: 1px; }
 .employee-table tbody tr:last-child td { border-bottom: 0; }
@@ -116,7 +119,7 @@ a:hover { color: var(--brand-dark); }
 .production-add-button { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1rem; white-space: nowrap; }
 .production-card { overflow: hidden; }
 .production-table-wrap { padding: 0 .5rem; }
-.production-table { min-width: 920px; }
+.production-table { min-width: 1040px; }
 .production-table thead th { padding-top: 1rem; padding-bottom: 1rem; white-space: nowrap; }
 .production-table tbody tr:last-child td { border-bottom: 0; }
 .production-table tbody tr:hover { background: var(--canvas); }
@@ -232,6 +235,9 @@ a:hover { color: var(--brand-dark); }
   .employee-table-wrap { padding: 0 .25rem; }
   .employee-table { min-width: 650px; }
   .employee-empty-state { padding: 2.25rem 1.1rem; }
+  .list-pagination { align-items: flex-start; flex-direction: column; padding: .85rem 1rem; }
+  .list-pagination nav, .list-pagination .pagination { width: 100%; }
+  .list-pagination .page-link { text-align: center; }
   .employee-form-body { padding: 1rem; }
   .employee-form-grid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
   .employee-form-actions { flex-direction: column-reverse; }

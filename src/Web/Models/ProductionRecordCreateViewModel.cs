@@ -10,6 +10,9 @@ namespace AnkaVPS.Web.Models;
 /// </summary>
 public class ProductionRecordCreateViewModel : IValidatableObject
 {
+    public int? Id { get; set; }
+    public int ReturnPage { get; set; } = 1;
+
     [Required(ErrorMessage = "Lütfen bir personel seçiniz.")]
     [Display(Name = "Personel")]
     public int? EmployeeId { get; set; }

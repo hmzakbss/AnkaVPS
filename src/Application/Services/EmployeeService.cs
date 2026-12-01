@@ -30,6 +30,27 @@ public class EmployeeService : IEmployeeService
         }).ToList();
     }
 
+    public async Task<PagedResult<EmployeeDto>> GetPageAsync(int pageNumber, int pageSize, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
+
+        var totalCount = await _employeeRepository.CountAsync(cancellationToken);
+        var totalPages = totalCount == 0 ? 1 : (totalCount - 1) / pageSize + 1;
+        pageNumber = Math.Clamp(pageNumber, 1, totalPages);
+
+        var employees = await _employeeRepository.GetPageAsync(pageNumber, pageSize, cancellationToken);
+        var items = employees.Select(e => new EmployeeDto
+        {
+            Id = e.Id,
+            SicilNo = e.SicilNo,
+            FullName = e.FullName,
+            Department = e.Department,
+            HireDate = e.HireDate
+        }).ToList();
+
+        return new PagedResult<EmployeeDto>(items, pageNumber, pageSize, totalCount);
+    }
+
     public async Task<EmployeeDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         var employee = await _employeeRepository.GetByIdAsync(id, cancellationToken);
@@ -117,6 +138,30 @@ public class EmployeeService : IEmployeeService
                 return ServiceResult.Fail("Bu sicil numarasına sahip bir personel zaten kayıtlıdır.");
             }
             throw;
+        }
+    }
+
+    public async Task<ServiceResult> DeleteAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var employee = await _employeeRepository.GetByIdAsync(id, cancellationToken);
+        if (employee == null)
+        {
+            return ServiceResult.Fail("Silinmek istenen personel bulunamadı.");
+        }
+
+        if (await _employeeRepository.HasProductionRecordsAsync(id, cancellationToken))
+        {
+            return ServiceResult.Fail("Üretim geçmişi bulunan personel silinemez.");
+        }
+
+        try
+        {
+            await _employeeRepository.DeleteAsync(employee, cancellationToken);
+            return ServiceResult.Ok();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return ServiceResult.Fail(ex.Message);
         }
     }
 }

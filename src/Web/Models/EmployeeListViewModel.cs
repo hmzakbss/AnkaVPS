@@ -21,4 +21,6 @@ public class EmployeeListViewModel
 {
     public IReadOnlyList<EmployeeListItemViewModel> Employees { get; set; } = new List<EmployeeListItemViewModel>();
     public string? SuccessMessage { get; set; }
+    public string? ErrorMessage { get; set; }
+    public PaginationViewModel Pagination { get; set; } = new();
 }

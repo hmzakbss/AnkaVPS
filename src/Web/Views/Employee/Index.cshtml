@@ -24,6 +24,10 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
         </div>
     }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-warning employee-notice" role="alert">@Model.ErrorMessage</div>
+    }
 
     <section class="card employee-card" aria-labelledby="employee-list-title">
         <div class="employee-card-heading">
@@ -31,7 +35,7 @@
                 <h2 id="employee-list-title">Personel listesi</h2>
                 <p>Personel kayıtları ve işe giriş bilgileri</p>
             </div>
-            <span class="employee-count"><strong>@Model.Employees.Count</strong> kayıt</span>
+            <span class="employee-count"><strong>@Model.Pagination.TotalCount</strong> kayıt</span>
         </div>
 
         @if (!Model.Employees.Any())
@@ -73,7 +77,12 @@
                                 <td><span class="department-tag @departmentClass">@item.Department</span></td>
                                 <td><span class="employee-date">@item.HireDate.ToString("dd.MM.yyyy")</span></td>
                                 <td class="text-end">
-                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary employee-edit-button">Düzenle</a>
+                                    <div class="d-inline-flex gap-2">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary employee-edit-button">Düzenle</a>
+                                        <form asp-action="Delete" asp-route-id="@item.Id" asp-route-page="@Model.Pagination.PageNumber" method="post" onsubmit="return confirm('Bu personeli silmek istediğinize emin misiniz? Üretim geçmişi olan personel silinemez.');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         }
@@ -81,5 +90,33 @@
                 </table>
             </div>
         }
+
+        <div class="list-pagination">
+            <span class="pagination-range">@Model.Pagination.FirstItemNumber–@Model.Pagination.LastItemNumber / @Model.Pagination.TotalCount kayıt</span>
+            @if (Model.Pagination.TotalPages > 1)
+            {
+                <nav aria-label="Personel listesi sayfaları">
+                    <ul class="pagination mb-0">
+                        @if (Model.Pagination.HasPreviousPage)
+                        {
+                            <li class="page-item"><a class="page-link" asp-route-page="@(Model.Pagination.PageNumber - 1)">Önceki</a></li>
+                        }
+                        else
+                        {
+                            <li class="page-item disabled"><span class="page-link">Önceki</span></li>
+                        }
+                        <li class="page-item disabled"><span class="page-link">Sayfa @Model.Pagination.PageNumber / @Model.Pagination.TotalPages</span></li>
+                        @if (Model.Pagination.HasNextPage)
+                        {
+                            <li class="page-item"><a class="page-link" asp-route-page="@(Model.Pagination.PageNumber + 1)">Sonraki</a></li>
+                        }
+                        else
+                        {
+                            <li class="page-item disabled"><span class="page-link">Sonraki</span></li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
     </section>
 </section>

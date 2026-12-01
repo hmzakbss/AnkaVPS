@@ -1,16 +1,16 @@
 @using AnkaVPS.Domain.Enums
 @model AnkaVPS.Web.Models.ProductionRecordCreateViewModel
 @{
-    ViewData["Title"] = "Yeni Üretim Kaydı";
+    ViewData["Title"] = Model.Id.HasValue ? "Üretim Kaydını Düzenle" : "Yeni Üretim Kaydı";
     var hasEmployees = Model.EmployeeList.Count > 0;
 }
 
 <section class="production-form-page">
-    <a asp-action="Index" class="form-back-link">&larr; Üretim kayıtlarına dön</a>
+    <a asp-action="Index" asp-route-page="@Model.ReturnPage" class="form-back-link">&larr; Üretim kayıtlarına dön</a>
     <div class="employee-form-heading">
         <p class="page-eyebrow">VARDİYA TAKİBİ</p>
-        <h1 class="page-title">Yeni üretim kaydı</h1>
-        <p class="page-description">Personel ve vardiya bilgilerini seçip günlük üretim adetlerini girin.</p>
+        <h1 class="page-title">@(Model.Id.HasValue ? "Üretim kaydını düzenle" : "Yeni üretim kaydı")</h1>
+        <p class="page-description">Personel, vardiya ve günlük üretim bilgilerini girin.</p>
     </div>
 
     @if (!hasEmployees)
@@ -24,13 +24,15 @@
     <div class="card employee-form-card">
         <div class="employee-card-heading">
             <div>
-                <h2>Kayıt bilgileri</h2>
+                <h2>@(Model.Id.HasValue ? "Kayıt bilgilerini düzenle" : "Kayıt bilgileri")</h2>
                 <p>Üretim miktarlarını tam sayı olarak girin.</p>
             </div>
             <span class="required-hint"><span aria-hidden="true">*</span> Zorunlu alan</span>
         </div>
         <div class="card-body employee-form-body">
-            <form asp-action="Create" method="post" novalidate>
+            <form asp-action="@(Model.Id.HasValue ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" novalidate>
+                <input asp-for="Id" type="hidden" />
+                <input asp-for="ReturnPage" type="hidden" />
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger validation-summary" role="alert"></div>
 
                 <div class="employee-form-grid production-form-grid">
@@ -77,8 +79,8 @@
                 <p class="production-form-note">Hatalı adet, üretilen adetten fazla olamaz. Üretim sıfır girilirse hata oranı hesaplanmaz.</p>
 
                 <div class="employee-form-actions">
-                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
-                    <button type="submit" class="btn btn-primary" disabled="@(!hasEmployees)">Üretim kaydını kaydet</button>
+                    <a asp-action="Index" asp-route-page="@Model.ReturnPage" class="btn btn-outline-secondary">İptal</a>
+                    <button type="submit" class="btn btn-primary" disabled="@(!hasEmployees)">@(Model.Id.HasValue ? "Değişiklikleri kaydet" : "Üretim kaydını kaydet")</button>
                 </div>
             </form>
         </div>

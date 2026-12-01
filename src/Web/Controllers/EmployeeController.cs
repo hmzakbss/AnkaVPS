@@ -19,12 +19,12 @@ public class EmployeeController : Controller
     }
 
     // GET: /Employee
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int page = 1, CancellationToken cancellationToken = default)
     {
-        var employees = await _employeeService.GetAllAsync();
+        var result = await _employeeService.GetPageAsync(page, PaginationViewModel.DefaultPageSize, cancellationToken);
         var model = new EmployeeListViewModel
         {
-            Employees = employees.Select(e => new EmployeeListItemViewModel
+            Employees = result.Items.Select(e => new EmployeeListItemViewModel
             {
                 Id = e.Id,
                 SicilNo = e.SicilNo,
@@ -32,7 +32,14 @@ public class EmployeeController : Controller
                 Department = e.Department,
                 HireDate = e.HireDate
             }).ToList(),
-            SuccessMessage = TempData["SuccessMessage"] as string
+            SuccessMessage = TempData["SuccessMessage"] as string,
+            ErrorMessage = TempData["ErrorMessage"] as string,
+            Pagination = new PaginationViewModel
+            {
+                PageNumber = result.PageNumber,
+                PageSize = result.PageSize,
+                TotalCount = result.TotalCount
+            }
         };
 
         return View(model);
@@ -128,5 +135,23 @@ public class EmployeeController : Controller
 
         TempData["SuccessMessage"] = $"{model.FullName} personeli başarıyla güncellendi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    // POST: /Employee/Delete/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id, int page = 1, CancellationToken cancellationToken = default)
+    {
+        var result = await _employeeService.DeleteAsync(id, cancellationToken);
+        if (result.Success)
+        {
+            TempData["SuccessMessage"] = "Personel kaydı başarıyla silindi.";
+        }
+        else
+        {
+            TempData["ErrorMessage"] = result.ErrorMessage ?? "Personel silinemedi.";
+        }
+
+        return RedirectToAction(nameof(Index), new { page = Math.Max(1, page) });
     }
 }
